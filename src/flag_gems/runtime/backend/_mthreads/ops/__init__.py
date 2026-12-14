@@ -250,6 +250,7 @@ from .log_softmax import (
 from .logdet import logdet
 from .lstm import lstm
 from .max import max, max_dim
+from .max_pool2d_with_indices import max_pool2d_backward, max_pool2d_with_indices
 from .max_pool2d_with_indices_backward import max_pool2d_with_indices_backward
 from .median import median, median_dim, median_dim_values, median_out
 from .min import min, min_dim
@@ -262,6 +263,13 @@ from .mvlgamma import mvlgamma
 from .nanmedian import nanmedian, nanmedian_dim, nanmedian_dim_values, nanmedian_out
 from .new_zeros import new_zeros
 from .nll_loss2d import nll_loss2d
+from .nll_loss_nd import nll_loss_nd_backward, nll_loss_nd_forward
+from .nllloss import (
+    nll_loss2d_backward,
+    nll_loss2d_forward,
+    nll_loss_backward,
+    nll_loss_forward,
+)
 from .nonzero_numpy import nonzero_numpy
 from .norm import norm, norm_scalar, norm_scalaropt_dim
 from .normal import normal_
@@ -300,6 +308,7 @@ from .router_gemm import router_gemm
 from .scaled_grouped_mm import scaled_grouped_mm
 from .scatter_reduce import scatter_reduce, scatter_reduce_, scatter_reduce_out
 from .silu_backward import silu_backward
+from .softmax_backward import softmax_backward, softmax_backward_out
 from .softplus_backward import softplus_backward
 from .sort import sort
 from .special_bessel_j0 import special_bessel_j0
@@ -598,6 +607,8 @@ __all__ = [
     "lstm",
     "max",
     "max_dim",
+    "max_pool2d_backward",
+    "max_pool2d_with_indices",
     "max_pool2d_with_indices_backward",
     "median",
     "median_dim",
@@ -619,6 +630,12 @@ __all__ = [
     "native_layer_norm",
     "new_zeros",
     "nll_loss2d",
+    "nll_loss2d_backward",
+    "nll_loss2d_forward",
+    "nll_loss_backward",
+    "nll_loss_forward",
+    "nll_loss_nd_backward",
+    "nll_loss_nd_forward",
     "nonzero_numpy",
     "norm",
     "norm_scalar",
@@ -660,6 +677,8 @@ __all__ = [
     "scatter_reduce_",
     "scatter_reduce_out",
     "silu_backward",
+    "softmax_backward",
+    "softmax_backward_out",
     "softplus_backward",
     "sort",
     "sort_stable",
