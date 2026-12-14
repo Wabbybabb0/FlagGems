@@ -276,6 +276,7 @@ def _bmm_direct_tiled_kernel(
     BLOCK_K: tl.constexpr,
     GROUP_M: tl.constexpr,
     INPUT_PRECISION: tl.constexpr,
+    B_TRANSPOSED: tl.constexpr = False,
 ):
     pid = tl.program_id(0)
     pid_b = tl.program_id(1)
@@ -293,14 +294,21 @@ def _bmm_direct_tiled_kernel(
     offs_n = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
     offs_k = tl.arange(0, BLOCK_K)
     a_ptrs = a_ptr + pid_b * M * K + offs_m[:, None] * K + offs_k[None, :]
-    b_ptrs = b_ptr + pid_b * K * N + offs_k[:, None] * N + offs_n[None, :]
+    stride_bk: tl.constexpr = 1 if B_TRANSPOSED else N
+    stride_bn: tl.constexpr = K if B_TRANSPOSED else 1
+    b_ptrs = (
+        b_ptr
+        + pid_b * K * N
+        + offs_k[:, None] * stride_bk
+        + offs_n[None, :] * stride_bn
+    )
     acc = tl.zeros((BLOCK_M, BLOCK_N), dtype=tl.float32)
     for _ in range(0, tl.cdiv(K, BLOCK_K)):
         a = tl.load(a_ptrs)
         b = tl.load(b_ptrs)
         acc = tl.dot(a, b, acc=acc, input_precision=INPUT_PRECISION)
         a_ptrs += BLOCK_K
-        b_ptrs += BLOCK_K * N
+        b_ptrs += BLOCK_K * stride_bk
 
     out_ptrs = out_ptr + pid_b * M * N + offs_m[:, None] * N + offs_n[None, :]
     tl.store(out_ptrs, acc)
@@ -334,11 +342,11 @@ def bmm_bm64_bn64_bk32_tiled_tf32x3_out(
     return out
 
 
-def bmm_bm64_bn64_bk64_tiled_ieee_out(
+def bmm_bm32_bn32_bk128_tiled_ieee_out(
     a: torch.Tensor, b: torch.Tensor, out: torch.Tensor
 ) -> torch.Tensor:
-    block_m = 64
-    block_n = 64
+    block_m = 32
+    block_n = 32
     grid = (triton.cdiv(384, block_m) * triton.cdiv(384, block_n), 2)
     with torch_device_fn.device(a.device):
         _bmm_direct_tiled_kernel[grid](
@@ -350,11 +358,12 @@ def bmm_bm64_bn64_bk64_tiled_ieee_out(
             K=384,
             BLOCK_M=block_m,
             BLOCK_N=block_n,
-            BLOCK_K=64,
-            GROUP_M=4,
+            BLOCK_K=128,
+            GROUP_M=1,
             INPUT_PRECISION="ieee",
+            B_TRANSPOSED=not b.is_contiguous(),
             num_warps=4,
-            num_stages=2,
+            num_stages=1,
             enable_backend_opt=True,
         )
     return out
