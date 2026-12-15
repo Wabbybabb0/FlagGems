@@ -1263,11 +1263,3 @@ def softmax_backward_out(grad_output, output, dim, input_dtype, *, grad_input):
                 N,
             )
     return grad_input
-
-
-def softmax_backward(grad_output, output, dim, input_dtype):
-    logger.debug("GEMS SOFTMAX_BACKWARD")
-    in_grad = torch.empty_like(output, dtype=input_dtype)
-    return softmax_backward_out(
-        grad_output, output, dim, input_dtype, grad_input=in_grad
-    )

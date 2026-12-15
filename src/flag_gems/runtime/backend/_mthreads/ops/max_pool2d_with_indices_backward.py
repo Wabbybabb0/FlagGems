@@ -18,12 +18,11 @@ import torch
 import triton
 import triton.language as tl
 
-from flag_gems.runtime import torch_device_fn
-from flag_gems.utils import libentry
-
-from .max_pool2d_with_indices import (
+from flag_gems.ops.max_pool2d_with_indices import (
     max_pool2d_with_indices_backward as default_max_pool2d_with_indices_backward,
 )
+from flag_gems.runtime import torch_device_fn
+from flag_gems.utils import libentry
 
 logger = logging.getLogger(
     f'flag_gems.runtime.backend._mthreads.ops.{__name__.split(".")[-1]}'

@@ -248,6 +248,7 @@ baddbmm:
     GROUP_M: 1
   num_warps: 4
   num_stages: 1
+baddbmm_out:
 - META:
     TILE_M: 32
     TILE_N: 32
