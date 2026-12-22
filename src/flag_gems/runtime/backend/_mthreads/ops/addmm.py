@@ -93,12 +93,14 @@ EXPAND_CONFIG_FILENAME = os.path.normpath(
 
 
 def is_supported_sqmma_layout(tensor):
+    logger.debug("GEMS_MTHREADS IS_SUPPORTED_SQMMA_LAYOUT")
     return tensor.is_contiguous() or (
         tensor.stride(0) == 1 and tensor.stride(1) == tensor.shape[0]
     )
 
 
 def is_sqmma_compatible(a, b, N, K):
+    logger.debug("GEMS_MTHREADS IS_SQMMA_COMPATIBLE")
     return (
         a.dim() == 2
         and b.dim() == 2
@@ -967,6 +969,7 @@ def _launch_core_half_dot(bias, mat1, mat2, out=None):
 
 
 def addmm_sqmma_descriptor_pre_hook(nargs):
+    logger.debug("GEMS_MTHREADS ADDMM_SQMMA_DESCRIPTOR_PRE_HOOK")
     nargs["a_desc"].block_shape = [nargs["BLOCK_SIZE_M"], nargs["BLOCK_SIZE_K"]]
     nargs["b_desc"].block_shape = [nargs["BLOCK_SIZE_K"], nargs["BLOCK_SIZE_N"]]
     nargs["c_desc"].block_shape = [nargs["BLOCK_SIZE_M"], nargs["BLOCK_SIZE_N"]]
@@ -1385,6 +1388,7 @@ if TLE_WS_ON:
 def is_addmm_ws_compatible(mat1, mat2, out_dtype, M, N, K):
     """Warp-specialized SQMMA for addmm needs the TLE frontend, half-tile
     shapes and a row-major fp16/bf16 output that matches the operand dtype."""
+    logger.debug("GEMS_MTHREADS IS_ADDMM_WS_COMPATIBLE")
     return (
         _ADDMM_TLE_ON
         and TLE_WS_ON
@@ -2074,6 +2078,7 @@ def _persistent_bn128_kernel(
 
 
 def launch_persistent_addmm(shape, bias, mat1, mat2, out):
+    logger.debug("GEMS_MTHREADS LAUNCH_PERSISTENT_ADDMM")
     kind, group_m, slots, sync_at_header = _PERSISTENT_CONFIGS[shape]
     m, n, k = shape
     block_m = 256
@@ -2893,6 +2898,7 @@ def _launch_split384(shape, group_m, slots, unroll, bias, mat1, mat2, out):
 def try_addmm_tle(bias, mat1, mat2, out, beta, alpha):
     """Run a validated TLE path or return ``None`` for the generic fallback."""
 
+    logger.debug("GEMS_MTHREADS TRY_ADDMM_TLE")
     if not _ADDMM_TLE_ON:
         return None
     path = _select_fast_path(bias, mat1, mat2, out, beta, alpha)
